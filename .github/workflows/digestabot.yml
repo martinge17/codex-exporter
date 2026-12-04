@@ -5,19 +5,23 @@ on:
     - cron: "0 6 * * *"
   workflow_dispatch:
 
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
+
+concurrency:
+  group: digestabot
+  cancel-in-progress: true
 
 jobs:
   digestabot:
     name: Update Chainguard image digests
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write # push the update-digests branch
+      id-token: write # used by gitsign to sign commits
+      pull-requests: write # open the digest update PR
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: chainguard-dev/digestabot@d59cd9eb405aa2cc96fe1f91cd7244600cb601e5 # v1.3.4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 # zizmor: ignore[artipacked] digestabot needs the persisted credentials to push
+      - uses: chainguard-dev/digestabot@43222237fd8a07dc41a06ca13e931c95ce2cedac # v1.2.2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
